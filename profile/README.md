@@ -1,76 +1,86 @@
 # Cognium Labs
 
-**Trust infrastructure for software built with AI agents.**
-Agents do the work. Cognium proves what they did.
+**Cognium Autonomous Loop for software modernization.**
+Every change checked against your approved spec.
+
+Cognium Autonomous Loop is in early access: [join the waitlist at cognium.net](https://cognium.net/#waitlist). The open-source checking engine runs today.
 
 [![cognium.net](https://img.shields.io/badge/Cognium_Labs_Inc-cognium.net-0a0a0b?labelColor=6ee7b7&color=111111)](https://cognium.net)
 
 ---
 
-## Open source
+## Run the checking engine now
 
-Three projects, each usable on its own.
-
-### [cognium-dev](https://github.com/cogniumhq/cognium-dev) — SAST for agent-written code
+### [cognium-dev](https://github.com/cogniumhq/cognium-dev): the open-source checking engine behind Cognium Autonomous Loop
 
 [![npm](https://img.shields.io/npm/v/cognium-dev.svg?label=cognium-dev)](https://www.npmjs.com/package/cognium-dev)
 [![npm](https://img.shields.io/npm/v/circle-ir.svg?label=circle-ir)](https://www.npmjs.com/package/circle-ir)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cogniumhq/cognium-dev/blob/main/LICENSE)
 
-Static analysis that finds real vulnerabilities through cross-file taint
-analysis — across JavaScript, TypeScript, Python, Java, Go, C#, Rust and Bash.
+What it checks today:
+
+- **Security findings** from deterministic, cross-file taint analysis (SAST): SQL injection, XSS, command injection, path traversal, SSRF and more
+- **Quality passes and metrics**: null dereference, resource leaks, dead code, complexity, coupling, cohesion
+- **SARIF 2.1.0 output** for GitHub and GitLab code scanning
 
 ```bash
 npm install -g cognium-dev
 cognium-dev scan ./src
 ```
 
-Results are auditable: [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks)
-publishes scored runs against OWASP Benchmark, CWE-Bench-Java and Juliet — one
-dataset revision, one scorer, raw artifacts included.
+Sample output (cognium-dev 4.24.0, `--category security`, paths shortened):
 
-### [skillsregistry](https://github.com/cogniumhq/skillsregistry) — find MCP servers and agent skills
-
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/cogniumhq/skillsregistry/blob/main/LICENSE)
-
-Discover MCP servers and agent skills by what they do, with explicit trust and
-scan-coverage signals. Connect a client to the hosted, read-only catalog — no
-API key, no signup:
-
-```bash
-claude mcp add --transport http --scope user skillsregistry https://api.skillsregistry.net/mcp
+```text
+src/UserController.java
+  [!!!] sql_injection (Critical) [CWE-89]
+      Line 9: sql_injection vulnerability: tainted data flows from line 6 to line 9
+      User input is used in SQL query without sanitization
+      → Fix: Use PreparedStatement with parameterized queries instead of string concatenation
+  [!] missing-x-frame-options (Medium) [CWE-1021]
+      Line 1: HTTP handler does not set X-Frame-Options — vulnerable to clickjacking
 ```
 
-The repository holds the Apache-2.0 TypeScript SDK and a self-hostable local
-node. **Unscanned means unscanned, not safe** — trust signals are context for
-review, not a guarantee.
+**Limits**
 
-### [specifica](https://github.com/cogniumhq/specifica) — an open spec format for Git
+- 8 languages: Java, JavaScript/TypeScript, Python, Go, Rust, Bash, HTML, and C# in preview.
+- It is static analysis. It reads source code and does not run it, so it cannot see runtime configuration, deployed infrastructure, or flaws in business logic and authorization that leave no source-to-sink path.
+- It does not look up dependencies against vulnerability databases.
+
+Figures, each with its engine version, configuration and run: [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks). They are product mode: the published engine on the whole benchmark, with nothing given in advance.
+
+## Use it from your coding agent
+
+```bash
+npx -y @cognium/mcp-server
+```
+
+[cognium-mcp](https://github.com/cogniumhq/cognium-mcp) holds the MCP server for the checking engine and the cognium-dev plugin for Claude Code and Cursor:
+
+- Claude Code: `/plugin marketplace add cogniumhq/cognium-mcp`, then `/plugin install cognium-dev@cognium`
+- Cursor: import `https://github.com/cogniumhq/cognium-mcp` as a team marketplace
+
+## Write the spec
+
+### [specifica](https://github.com/cogniumhq/specifica): the open spec format
 
 [![npm](https://img.shields.io/npm/v/@specifica/format.svg?label=@specifica/format)](https://www.npmjs.com/package/@specifica/format)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cogniumhq/specifica/blob/main/LICENSE)
 
-A `.specifica/` directory convention for writing software specs as markdown in
-any Git repo. Three files per feature — `spec.md` (what), `design.md` (how),
-`tasks.md` (work). Tool-agnostic, and deliberately useful without any tool.
+A `.specifica/` directory convention for writing software specs as markdown in any Git repo: `spec.md` (what), `design.md` (how), `tasks.md` (work). Tool-agnostic, and useful without any tool. See [specifica.org](https://specifica.org).
 
-```bash
-npm install @specifica/format
-```
-
-An open standard anyone can adopt; [specifica.app](https://specifica.app) is
-one editor that implements it.
-
----
-
-## Also here
+## Benchmarks we publish
 
 | Repo | What it is |
 |---|---|
-| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | Auditable SAST scoring vs CodeQL, Semgrep and others |
-| [cognium-ai-action](https://github.com/cogniumhq/cognium-ai-action) | GitHub Action for Cognium security scanning |
-| [cognium-buildkite-plugin](https://github.com/cogniumhq/cognium-buildkite-plugin) | Buildkite plugin for Cognium Dev |
-| [conformis](https://github.com/cogniumhq/conformis) | Conformance issues and findings |
+| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | SAST results for cognium-dev, CodeQL, Semgrep and others: one dataset revision, one scorer, raw artifacts included |
+| [a11y-benchmark](https://github.com/cogniumhq/a11y-benchmark) | Accessibility fixture corpus: pages with known WCAG 2.2 outcomes, for measuring scanner recall and false positives |
+| [a11y-benchmark-results](https://github.com/cogniumhq/a11y-benchmark-results) | Reproducible, product-neutral result bundles for a11y-benchmark |
+
+## Also from Cognium Labs
+
+| Repo | What it is |
+|---|---|
+| [skillsregistry](https://github.com/cogniumhq/skillsregistry) | SkillsRegistry: find MCP servers and agent skills by what they do, with scan-coverage signals. Apache-2.0 SDK and self-hosted node; catalog at [skillsregistry.net](https://skillsregistry.net) |
 
 ## Contributing
 
@@ -84,12 +94,14 @@ the affected repository.
 
 ## Links
 
-- [cognium.net](https://cognium.net) — company
-- [cognium.dev](https://cognium.dev) — Cognium SAST
-- [skillsregistry.net](https://skillsregistry.net) — catalog and product docs
+- [cognium.net](https://cognium.net) — Cognium Autonomous Loop
+- [cognium.dev](https://cognium.dev) — docs for the open-source tools
 - [specifica.org](https://specifica.org) — the open spec format
+- [skillsregistry.net](https://skillsregistry.net) — catalog and product docs
 - [hello@cognium.net](mailto:hello@cognium.net)
 
 ---
+
+*Humans decide. Cognium Autonomous Loop modernizes.*
 
 *[Cognium Labs Inc](https://cognium.net) · 2026*
