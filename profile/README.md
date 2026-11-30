@@ -11,11 +11,12 @@ Cognium Autonomous Loop is in early access: [join the waitlist at cognium.net](h
 
 ## Run the checking engine now
 
-### [cognium-dev](https://github.com/cogniumhq/cognium-dev): the open-source checking engine behind Cognium Autonomous Loop
+### [cognium](https://github.com/cogniumhq/cognium-mcp): the open-source checking engine behind Cognium Autonomous Loop
 
-[![npm](https://img.shields.io/npm/v/cognium-dev.svg?label=cognium-dev)](https://www.npmjs.com/package/cognium-dev)
-[![npm](https://img.shields.io/npm/v/circle-ir.svg?label=circle-ir)](https://www.npmjs.com/package/circle-ir)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cogniumhq/cognium-dev/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/cognium.svg?label=cognium)](https://www.npmjs.com/package/cognium)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cogniumhq/cognium-mcp/blob/main/LICENSE)
+
+One command-line tool, built in [cognium-mcp](https://github.com/cogniumhq/cognium-mcp) beside the MCP server. Its core library, [circle-ir](https://github.com/cogniumhq/cognium-dev), lives in cognium-dev.
 
 What it checks today:
 
@@ -24,11 +25,11 @@ What it checks today:
 - **SARIF 2.1.0 output** for GitHub and GitLab code scanning
 
 ```bash
-npm install -g cognium-dev
-cognium-dev scan ./src
+npm install -g cognium
+cognium scan ./src
 ```
 
-Sample output (cognium-dev 4.24.0, `--category security`, paths shortened):
+Sample output (`cognium` 5.0.0, `--category security`, paths shortened):
 
 ```text
 src/UserController.java
@@ -44,7 +45,8 @@ src/UserController.java
 
 - 8 languages: Java, JavaScript/TypeScript, Python, Go, Rust, Bash, HTML, and C# in preview.
 - It is static analysis. It reads source code and does not run it, so it cannot see runtime configuration, deployed infrastructure, or flaws in business logic and authorization that leave no source-to-sink path.
-- It does not look up dependencies against vulnerability databases.
+- Dependencies are checked only against an OSV snapshot you download (`cognium deps snapshot`, the one command that uses the network); every other command runs offline.
+- The base commands are MIT. Optional AI commands (`secrets`, `quality`, `generate-spec` and others) come from a separate module under the PolyForm Noncommercial licence: `npm install -g cognium circle-ir-ai`.
 
 Figures, each with its engine version, configuration and run: [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks). They are product mode: the published engine on the whole benchmark, with nothing given in advance.
 
@@ -72,7 +74,7 @@ A `.specifica/` directory convention for writing software specs as markdown in a
 
 | Repo | What it is |
 |---|---|
-| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | SAST results for cognium-dev, CodeQL, Semgrep and others: one dataset revision, one scorer, raw artifacts included |
+| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | SAST results for the checking engine, CodeQL, Semgrep and others: one dataset revision, one scorer, raw artifacts included |
 | [a11y-benchmark](https://github.com/cogniumhq/a11y-benchmark) | Accessibility fixture corpus: pages with known WCAG 2.2 outcomes, for measuring scanner recall and false positives |
 | [a11y-benchmark-results](https://github.com/cogniumhq/a11y-benchmark-results) | Reproducible, product-neutral result bundles for a11y-benchmark |
 
