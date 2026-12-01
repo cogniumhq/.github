@@ -11,9 +11,9 @@ Cognium Autonomous Loop is in early access: [join the waitlist at cognium.net](h
 
 ## Run the checking engine now
 
-### [cognium-dev](https://github.com/cogniumhq/cognium-dev): the open-source checking engine behind Cognium Autonomous Loop
+### [cognium](https://github.com/cogniumhq/cognium-dev): the open-source checking engine behind Cognium Autonomous Loop
 
-[![npm](https://img.shields.io/npm/v/cognium-dev.svg?label=cognium-dev)](https://www.npmjs.com/package/cognium-dev)
+[![npm](https://img.shields.io/npm/v/cognium.svg?label=cognium)](https://www.npmjs.com/package/cognium)
 [![npm](https://img.shields.io/npm/v/circle-ir.svg?label=circle-ir)](https://www.npmjs.com/package/circle-ir)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cogniumhq/cognium-dev/blob/main/LICENSE)
 
@@ -24,11 +24,11 @@ What it checks today:
 - **SARIF 2.1.0 output** for GitHub and GitLab code scanning
 
 ```bash
-npm install -g cognium-dev
-cognium-dev scan ./src
+npm i -g cognium
+cognium scan ./src
 ```
 
-Sample output (cognium-dev 4.24.0, `--category security`, paths shortened):
+Sample output (cognium 5.1.0, `--category security`, paths shortened):
 
 ```text
 src/UserController.java
@@ -38,6 +38,7 @@ src/UserController.java
       → Fix: Use PreparedStatement with parameterized queries instead of string concatenation
   [!] missing-x-frame-options (Medium) [CWE-1021]
       Line 1: HTTP handler does not set X-Frame-Options — vulnerable to clickjacking
+      → Fix: Set response.setHeader('X-Frame-Options', 'DENY') or use a CSP frame-ancestors directive
 ```
 
 **Limits**
@@ -54,7 +55,7 @@ Figures, each with its engine version, configuration and run: [sast-benchmarks](
 npx -y @cognium/mcp-server
 ```
 
-[cognium-mcp](https://github.com/cogniumhq/cognium-mcp) holds the MCP server for the checking engine and the cognium-dev plugin for Claude Code and Cursor:
+[cognium-mcp](https://github.com/cogniumhq/cognium-mcp) holds the MCP server for the checking engine and the cognium plugin for Claude Code and Cursor:
 
 - Claude Code: `/plugin marketplace add cogniumhq/cognium-mcp`, then `/plugin install cognium-dev@cognium`
 - Cursor: import `https://github.com/cogniumhq/cognium-mcp` as a team marketplace
@@ -72,7 +73,7 @@ A `.specifica/` directory convention for writing software specs as markdown in a
 
 | Repo | What it is |
 |---|---|
-| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | SAST results for cognium-dev, CodeQL, Semgrep and others: one dataset revision, one scorer, raw artifacts included |
+| [sast-benchmarks](https://github.com/cogniumhq/sast-benchmarks) | SAST results for cognium, CodeQL, Semgrep and others: one dataset revision, one scorer, raw artifacts included |
 | [a11y-benchmark](https://github.com/cogniumhq/a11y-benchmark) | Accessibility fixture corpus: pages with known WCAG 2.2 outcomes, for measuring scanner recall and false positives |
 | [a11y-benchmark-results](https://github.com/cogniumhq/a11y-benchmark-results) | Reproducible, product-neutral result bundles for a11y-benchmark |
 
